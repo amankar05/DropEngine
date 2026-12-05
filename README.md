@@ -8,49 +8,7 @@ DropEngine is a distributed, concurrency-safe ticket reservation platform with a
 
 ## Architecture
 
-```text
-                       ┌──────────────────────────────────────┐
-                       │       Browser (React + Vite UI)      │
-                       │  • Seat Map + Dual-Session Support   │
-                       │  • Live Ops Dashboard & Demo Panel   │
-                       └───────────────┬──────────────────────┘
-                                       │ HTTP + SSE (/api/*)
-                                       ▼
-                       ┌──────────────────────────────────────┐
-                       │     Nginx Load Balancer (:8080)      │
-                       │      (Round-Robin, SSE Unbuffered)   │
-                       └──────────┬───────────────┬───────────┘
-                                  │               │
-                    ┌─────────────▼───┐       ┌───▼─────────────┐
-                    │  DropEngine API │       │  DropEngine API │
-                    │    (api-1)      │       │    (api-2)      │
-                    └────────┬────────┘       └────────┬────────┘
-                             │   PG LISTEN / NOTIFY    │
-                             └───────────┬─────────────┘
-                                         ▼
-                        ┌─────────────────────────────────┐
-                        │     PostgreSQL 16 (Source of    │
-                        │     Truth + Outbox + State)     │
-                        └───┬─────────────────────────▲───┘
-                            │ Outbox Relay            │ Worker Outbox Relay
-                            │ (SKIP LOCKED)           │ (SKIP LOCKED)
-                            ▼                         │
-                        ┌─────────────────────────────────┐
-                        │       Apache Kafka (KRaft)      │
-                        │  • dropengine.payment.requests  │
-                        │  • dropengine.payment.results   │
-                        │  • *.dlq                        │
-                        └───────────────┬─────────────────┘
-                                        │ Manual Ack
-                                        ▼
-                        ┌─────────────────────────────────┐
-                        │   DropEngine Payment Worker     │
-                        │   (:8081, schema: worker)       │
-                        │  • Dedup by checkout_attempt_id │
-                        │  • Single-Tx Outcome + Outbox   │
-                        │  • Pause/Resume & Event Replay  │
-                        └─────────────────────────────────┘
-```
+![DropEngine System Architecture](docs/architecture.png)
 
 ---
 
