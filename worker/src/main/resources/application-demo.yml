@@ -1,0 +1,3 @@
+dropengine:
+  worker:
+    demo-enabled: true

@@ -1,0 +1,82 @@
+server:
+  port: ${SERVER_PORT:8080}
+  tomcat:
+    threads:
+      max: 200
+    accept-count: 500
+
+spring:
+  application:
+    name: dropengine-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dropengine}
+    username: ${DB_USERNAME:dropengine}
+    password: ${DB_PASSWORD:dropengine}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:30}
+      minimum-idle: 5
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      retries: 3
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: dropengine-api
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    distribution:
+      percentiles-histogram:
+        dropengine.hold.request.latency: true
+
+dropengine:
+  replica-id: ${DROPENGINE_REPLICA_ID:api-local}
+  hold-duration-seconds: ${DROPENGINE_HOLD_DURATION_SECONDS:120}
+  cleanup:
+    enabled: ${DROPENGINE_CLEANUP_ENABLED:true}
+    interval-ms: ${DROPENGINE_CLEANUP_INTERVAL_MS:2000}
+  outbox:
+    enabled: ${DROPENGINE_OUTBOX_ENABLED:true}
+    poll-interval-ms: ${DROPENGINE_OUTBOX_POLL_INTERVAL_MS:200}
+    batch-size: 25
+    lock-timeout-seconds: 30
+    max-attempts: 8
+  topics:
+    payment-requests: dropengine.payment.requests
+    payment-results: dropengine.payment.results
+    payment-results-dlq: dropengine.payment.results.dlq
+  worker:
+    base-url: ${DROPENGINE_WORKER_BASE_URL:http://localhost:8081}
+  demo:
+    enabled: false
+    target-base-url: ${DROPENGINE_DEMO_TARGET_BASE_URL:http://localhost:8080}
+    max-buyers: 500
+    max-concurrency: 100

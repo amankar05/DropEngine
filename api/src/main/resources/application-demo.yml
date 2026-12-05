@@ -1,0 +1,6 @@
+dropengine:
+  demo:
+    enabled: true
+    target-base-url: ${DROPENGINE_DEMO_TARGET_BASE_URL:http://localhost:8080}
+    max-buyers: 500
+    max-concurrency: 100
